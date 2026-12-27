@@ -3,14 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f6b4f">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Jornada na Palavra">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#edf0e8">
+<meta name="description" content="Acompanhe suas leituras bíblicas, orações e jejuns na Jornada na Palavra.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Jornada na Palavra</title>
 <style>
 :root{
@@ -77,9 +73,41 @@ svg{width:100%;height:auto;display:block}
 .log:first-child{border-top:0}
 textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:monospace;font-size:12px;background:#fff;color:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+
+#pinGate{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:22px}
+.pin-card{width:100%;max-width:390px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;box-shadow:0 12px 40px #1d2a2218}
+.pin-card h2{font-size:25px;margin-bottom:8px}.pin-card p{color:var(--mut);font-size:14px;line-height:1.45}
+.pin-dots{display:flex;justify-content:center;gap:13px;margin:22px 0}.pin-dot{width:13px;height:13px;border:1.5px solid var(--green);border-radius:50%}.pin-dot.filled{background:var(--green)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:0 auto}
+.pin-pad button{height:55px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:22px}
+.pin-pad button:active{background:var(--leaf)}.pin-message{min-height:20px;color:var(--warn)!important;font-size:13px!important}
+.pin-actions{display:flex;justify-content:center;gap:10px;margin-top:16px}
+
+
+.reminder-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.reminder-row:first-of-type{border-top:0}
+.reminder-row strong{display:block;font-size:15px}
+.reminder-row small{color:var(--mut);font-size:12px}
+.switch{position:relative;width:46px;height:26px;flex:0 0 46px}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#cbd2c8;border-radius:20px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span:before{transform:translateX(20px)}
+.notice{background:#f1f5ed;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mut);font-size:12px;line-height:1.45}
 </style>
 </head>
 <body>
+<div id="pinGate" style="display:none">
+  <section class="pin-card">
+    <h2>Jornada na Palavra</h2>
+    <p id="pinPrompt">Crie um PIN de 6 números para proteger a abertura do aplicativo.</p>
+    <div class="pin-dots" id="pinDots"><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i></div>
+    <p class="pin-message" id="pinMessage" aria-live="polite"></p>
+    <div class="pin-pad" id="pinPad"></div>
+    <div class="pin-actions"><button class="btn sec" id="pinClear" type="button">Apagar</button><button class="btn" id="pinBack" type="button">Corrigir</button></div>
+  </section>
+</div>
 <h1 id="ttl">Jornada na Palavra</h1>
 <div class="sub" id="sub"></div>
 <main id="app"></main>
@@ -94,7 +122,10 @@ var BIBLES=[
   {id:"mac",nome:"MacArthur",sub:"Bíblia de estudo",nt:false},
   {id:"rev",nome:"Bíblia Revelada",sub:"Novo Testamento",nt:true}
 ];
-var KEY="jornada_palavra_v1";
+var KEY="jornada_palavra_v2";
+var PIN_KEY="jornada_palavra_v2_pin";
+var INITIAL_DATA={"bibles":{"way":{"start":"2026-12-27","end":null,"read":{"39:1":1798371590669,"39:2":1798371590669,"39:3":1798371590669,"39:4":1798371590669,"39:5":1798371590669,"39:6":1798371590669,"39:7":1798371590669,"39:8":1798371590669,"39:9":1798371590669,"39:10":1798371590669,"39:11":1798371590669,"39:12":1798371590669,"39:13":1798371590669,"39:14":1798371590669,"39:15":1798371590669,"39:16":1798371590669,"39:17":1798371590669,"39:18":1798371590669,"39:19":1798371590669,"39:20":1798371590669,"39:21":1798371590669,"39:22":1798371590669,"39:23":1798371590669,"39:24":1798371590669,"39:25":1798371590669,"39:26":1798371590669,"39:27":1798371590669,"39:28":1798371590669,"40:1":1798371592979,"40:2":1798371592979,"40:3":1798371592979,"40:4":1798371592979,"40:5":1798371592979,"40:6":1798371592979,"40:7":1798371592979,"40:8":1798371592979,"40:9":1798371592979,"40:10":1798371592979,"40:11":1798371592979,"40:12":1798371592979,"40:13":1798371592979,"40:14":1798371592979,"40:15":1798371592979,"40:16":1798371592979}},"mac":{"start":null,"end":null,"read":{}},"rev":{"start":null,"end":null,"read":{}}},"logs":{"oracao":[],"jejum":[]},"timers":{"oracao":null,"jejum":null},"meta":3};
+var unlocked=false, lastActivity=Date.now(), lockTimer=null, pinMode="setup", pinFirst="";
 
 /* ---------- Estado ---------- */
 var S, cur="way", tab="leitura", openBooks={};
@@ -109,6 +140,12 @@ function normalize(){
   S.logs=S.logs||{}; S.logs.oracao=S.logs.oracao||[]; S.logs.jejum=S.logs.jejum||[];
   S.timers=S.timers||{}; S.timers.oracao=S.timers.oracao||null; S.timers.jejum=S.timers.jejum||null;
   S.meta=S.meta||3;
+  S.reminders=S.reminders||{};
+  if(typeof S.reminders.enabled!="object"||!S.reminders.enabled)S.reminders.enabled={};
+  ["read-0600","read-1600","read-2100","pray-0530","pray-1630","pray-2200"].forEach(function(id){
+    if(typeof S.reminders.enabled[id]==="undefined")S.reminders.enabled[id]=true;
+  });
+  S.reminders.lastSent=S.reminders.lastSent||{};
 }
 function load(){
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -332,7 +369,7 @@ function delLog(kind,i){
 }
 
 function vBackup(){
-  return '<div class="card"><h3>Backup</h3><p class="mut">Seus dados ficam salvos neste aparelho. Copie ou baixe o backup de vez em quando para não perder nada se limpar os dados do navegador.</p>'+
+  return '<div class="card"><h3>Backup</h3><p class="mut">Seus dados ficam salvos neste aparelho. Faça uma cópia manual regularmente para não perder seu progresso.</p>'+
   '<textarea id="bk" readonly>'+esc(JSON.stringify(S))+'</textarea>'+
   '<div class="acts"><button class="btn" onclick="copyBk()">Copiar</button><button class="btn sec" onclick="dlBk()">Baixar arquivo</button></div></div>'+
   '<div class="card"><h3>Restaurar</h3><p class="mut">Cole o texto do backup abaixo ou escolha o arquivo. Isso substitui os dados atuais.</p>'+
@@ -369,12 +406,68 @@ function wipe(){
   if(confirm("Apagar TODOS os dados? Isso não pode ser desfeito.")){S=null;normalize();save();render()}
 }
 
+/* ---------- Horários e lembretes diários ---------- */
+var REMINDER_SCHEDULE=[
+  {id:"pray-0530",kind:"Oração",time:"05:30",message:"Reserve um momento para conversar com Deus."},
+  {id:"read-0600",kind:"Leitura bíblica",time:"06:00",message:"Comece o dia com a Palavra de Deus."},
+  {id:"read-1600",kind:"Leitura bíblica",time:"16:00",message:"Está na hora da sua leitura bíblica."},
+  {id:"pray-1630",kind:"Oração",time:"16:30",message:"Faça uma pausa para orar."},
+  {id:"read-2100",kind:"Leitura bíblica",time:"21:00",message:"Encerre o dia meditando na Palavra."},
+  {id:"pray-2200",kind:"Oração",time:"22:00",message:"Finalize o dia em oração."}
+];
+function reminderEnabled(id){return !!(S.reminders&&S.reminders.enabled&&S.reminders.enabled[id]);}
+function toggleReminder(id,on){
+  S.reminders=S.reminders||{};S.reminders.enabled=S.reminders.enabled||{};
+  S.reminders.enabled[id]=!!on;save();render();
+}
+function requestReminderPermission(){
+  if(!('Notification' in window)){alert('Este navegador não oferece suporte a notificações.');return;}
+  if(Notification.permission==='granted'){alert('As notificações já estão autorizadas neste aparelho.');return;}
+  if(Notification.permission==='denied'){alert('As notificações estão bloqueadas nas configurações do navegador. Altere essa permissão nas configurações do site.');return;}
+  Notification.requestPermission().then(function(permission){
+    render();
+    alert(permission==='granted'?'Permissão concedida! Os lembretes poderão aparecer enquanto o aplicativo estiver aberto.':'A permissão para notificações não foi concedida.');
+  });
+}
+function notificationStatus(){
+  if(!('Notification' in window))return 'Não suportadas neste navegador';
+  if(Notification.permission==='granted')return 'Autorizadas neste aparelho';
+  if(Notification.permission==='denied')return 'Bloqueadas nas configurações do navegador';
+  return 'Ainda não autorizadas';
+}
+function sendReminder(item){
+  if(!('Notification' in window)||Notification.permission!=='granted')return false;
+  try{
+    var n=new Notification('Jornada na Palavra — '+item.kind,{body:item.message,tag:'jnp-'+item.id,renotify:false});
+    n.onclick=function(){window.focus();n.close();};
+    return true;
+  }catch(e){return false;}
+}
+function checkReminders(){
+  if(!S||document.visibilityState==='hidden')return;
+  var now=new Date(),hh=pad(now.getHours())+':'+pad(now.getMinutes()),today=ymd(now);
+  REMINDER_SCHEDULE.forEach(function(item){
+    if(!reminderEnabled(item.id)||item.time!==hh)return;
+    var key=item.id+':'+today;
+    if(S.reminders.lastSent[key])return;
+    if(sendReminder(item)){S.reminders.lastSent[key]=Date.now();save();}
+  });
+}
+function vReminderSettings(){
+  var rows=REMINDER_SCHEDULE.map(function(item){
+    return '<div class="reminder-row"><div><strong>'+item.time+' · '+item.kind+'</strong><small>'+item.message+'</small></div><label class="switch"><input type="checkbox" '+(reminderEnabled(item.id)?'checked':'')+' onchange="toggleReminder(\''+item.id+'\',this.checked)" aria-label="Ativar lembrete '+item.kind+' às '+item.time+'"><span></span></label></div>';
+  }).join('');
+  return '<div class="card"><h3>Horários de leitura e oração</h3><p class="mut">Ative ou desative cada lembrete diário individualmente.</p>'+rows+'</div>'+
+    '<div class="card"><h3>Notificações</h3><p class="mut">Status: <b>'+notificationStatus()+'</b></p><button class="btn" onclick="requestReminderPermission()">Autorizar notificações</button><p class="notice" style="margin-top:12px">Importante: por ser uma aplicação web sem servidor ou dependências externas, os lembretes são verificados enquanto a Jornada na Palavra está aberta e ativa. O navegador pode suspender a execução em segundo plano; portanto, não é possível garantir o disparo com o aplicativo fechado ou o celular reiniciado.</p></div>';
+}
+
 /* ---------- Navegação e render ---------- */
-var TABS=[["leitura","📖","Leitura"],["evolucao","📈","Evolução"],["oracao","🙏","Oração"],["jejum","⏳","Jejum"],["backup","💾","Backup"]];
+var TABS=[["leitura","📖","Leitura"],["evolucao","📈","Evolução"],["oracao","🙏","Oração"],["jejum","⏳","Jejum"],["backup","💾","Backup"],["config","⚙️","Ajustes"]];
+function vConfig(){return vReminderSettings()+'<div class="card"><h3>Proteção do aplicativo</h3><p class="mut">PIN de 6 números. O aplicativo bloqueia novamente após 5 minutos sem uso e quando for aberto novamente.</p><button class="btn" onclick="startPinChange()">Alterar PIN</button></div><div class="card"><h3>Sobre a proteção</h3><p class="mut">O PIN funciona como bloqueio de acesso à tela. Nesta etapa, os dados locais ainda não estão criptografados; por isso, não compartilhe o aparelho desbloqueado e mantenha um backup manual atualizado.</p></div><div class="card"><h3>Versão</h3><p class="mut">Jornada na Palavra 2.0 — horários e lembretes.</p></div>';}
 function go(t){tab=t;window.scrollTo(0,0);render()}
 function render(){
   var y=window.scrollY;
-  var v={leitura:vLeitura,evolucao:vEvolucao,oracao:function(){return vTimer("oracao")},jejum:function(){return vTimer("jejum")},backup:vBackup}[tab]();
+  var v={leitura:vLeitura,evolucao:vEvolucao,oracao:function(){return vTimer("oracao")},jejum:function(){return vTimer("jejum")},backup:vBackup,config:vConfig}[tab]();
   document.getElementById("app").innerHTML=v;
   document.getElementById("nav").innerHTML=TABS.map(function(t){
     var dot=(t[0]==="oracao"&&S.timers.oracao)||(t[0]==="jejum"&&S.timers.jejum)?'<i class="dot"></i>':"";
@@ -391,10 +484,65 @@ setInterval(function(){
   });
 },1000);
 
-load();render();
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function(){ navigator.serviceWorker.register("./sw.js").catch(function(err){ console.warn("Falha ao ativar modo offline:", err); }); });
+/* ---------- Proteção por PIN ---------- */
+var pinDigits="", pendingPin="", pinPurpose="setup", changePinFlow=false;
+function getPinRecord(){try{return JSON.parse(localStorage.getItem(PIN_KEY)||"null")}catch(e){return null}}
+function setPinRecord(v){localStorage.setItem(PIN_KEY,JSON.stringify(v))}
+function bytesToHex(b){return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function hashPin(pin,salt){
+  if(!window.crypto||!crypto.subtle)throw new Error("Proteção criptográfica indisponível neste ambiente. Abra pelo endereço HTTPS ou pelo aplicativo Android.");
+  var enc=new TextEncoder(),key=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"]);
+  var bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(salt.match(/../g).map(x=>parseInt(x,16))),iterations:180000,hash:"SHA-256"},key,256);
+  return bytesToHex(bits);
 }
+function pinGate(show){document.getElementById("pinGate").style.display=show?"flex":"none";document.getElementById("app").style.display=show?"none":"";document.getElementById("nav").style.display=show?"none":"";document.getElementById("ttl").style.display=show?"none":"";document.getElementById("sub").style.display=show?"none":""}
+function drawPin(){
+  var dots=document.querySelectorAll(".pin-dot");dots.forEach((d,i)=>d.classList.toggle("filled",i<pinDigits.length));
+  var pad=document.getElementById("pinPad");pad.innerHTML="";
+  [1,2,3,4,5,6,7,8,9,"",0,"⌫"].forEach(function(n){var b=document.createElement("button");b.type="button";b.textContent=n;b.disabled=n==="";b.addEventListener("click",function(){if(n==="⌫")pinDigits=pinDigits.slice(0,-1);else if(pinDigits.length<6)pinDigits+=String(n);drawPin();if(pinDigits.length===6)processPin();});pad.appendChild(b)});
+}
+function showPin(mode,message){pinMode=mode;pinDigits="";document.getElementById("pinMessage").textContent=message||"";document.getElementById("pinPrompt").textContent=mode==="setup"?"Crie um PIN de 6 números para proteger a abertura do aplicativo.":mode==="confirm"?"Digite novamente o PIN para confirmar.":mode==="change"?"Digite o novo PIN de 6 números.":"Digite seu PIN para continuar.";pinGate(true);drawPin()}
+async function processPin(){
+  var value=pinDigits;pinDigits="";drawPin();
+  try{
+    if(pinMode==="setup"||pinMode==="change"){
+      pinPurpose=pinMode;pendingPin=value;showPin("confirm","Agora confirme o PIN.");return;
+    }
+    if(pinMode==="confirm"){
+      if(value!==pendingPin){pendingPin="";showPin(pinPurpose,"Os números não coincidem. Tente novamente.");return;}
+      var salt=bytesToHex(crypto.getRandomValues(new Uint8Array(16))),hash=await hashPin(value,salt);
+      setPinRecord({salt:salt,hash:hash,iterations:180000});pendingPin="";changePinFlow=false;unlocked=true;lastActivity=Date.now();pinGate(false);render();armLock();return;
+    }
+    var rec=getPinRecord(),actual=await hashPin(value,rec.salt);
+    if(actual!==rec.hash){showPin("unlock","PIN incorreto. Tente novamente.");return}
+    unlocked=true;lastActivity=Date.now();pinGate(false);render();armLock();
+  }catch(e){showPin(pinMode,e.message||"Não foi possível validar o PIN.")}
+}
+function startPinChange(){pendingPin="";showPin("change","")}
+function lockApp(){if(!unlocked)return;unlocked=false;clearTimeout(lockTimer);showPin("unlock","")}
+function armLock(){clearTimeout(lockTimer);if(!unlocked)return;lockTimer=setTimeout(lockApp,5*60*1000)}
+function activity(){if(!unlocked)return;lastActivity=Date.now();armLock()}
+["click","touchstart","keydown"].forEach(function(ev){document.addEventListener(ev,activity,{passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.hidden){if(unlocked)lockApp()}else if(unlocked)activity()});
+document.getElementById("pinClear").addEventListener("click",function(){pinDigits="";drawPin()});
+document.getElementById("pinBack").addEventListener("click",function(){pinDigits=pinDigits.slice(0,-1);drawPin()});
+
+// Verifica os horários quando o app está aberto. A checagem não depende de bibliotecas externas.
+setInterval(checkReminders,15000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkReminders();});
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
+}
+
+async function initialize(){
+  try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null}
+  if(!S){S=JSON.parse(JSON.stringify(INITIAL_DATA));normalize();save();}
+  else normalize();
+  var rec=getPinRecord();
+  if(!rec){showPin("setup","");return}
+  showPin("unlock","");
+}
+initialize();
 </script>
 </body>
 </html>

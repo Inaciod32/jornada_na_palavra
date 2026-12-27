@@ -1,0 +1,30 @@
+JORNADA NA PALAVRA 2.0 — ETAPA 2 (HTML/CSS/JS PURO)
+
+O QUE FOI ATUALIZADO
+- Mantido o aplicativo em HTML, CSS e JavaScript puro.
+- Incluídos os seis horários diários: leitura bíblica às 06:00, 16:00 e 21:00; oração às 05:30, 16:30 e 22:00.
+- Em Ajustes, cada lembrete pode ser ativado ou desativado individualmente.
+- Incluído pedido de permissão para notificações do navegador.
+- Incluído manifest.json, service worker e ícones para instalação como PWA e cache do aplicativo.
+- Mantidos os arquivos de referência da versão anterior e o backup fornecido.
+- Removidos package.json e capacitor.config.json: esta entrega não usa npm, Capacitor ou bibliotecas externas.
+
+COMO PUBLICAR NO GITHUB
+1. Abra https://github.com/inaciod32/jornada_na_palavra
+2. Entre na pasta raiz do repositório.
+3. Envie/substitua index.html e adicione manifest.json, sw.js e a pasta icons com os dois PNGs.
+4. Mantenha jornada-na-palavra-v1.html e jornada-backup-2026-12-27.json como cópias de segurança.
+5. Não envie package.json nem capacitor.config.json desta etapa.
+6. Aguarde o GitHub Pages atualizar e abra https://inaciod32.github.io/jornada_na_palavra/.
+
+INSTALAÇÃO NO ANDROID
+1. Abra o endereço no Chrome.
+2. Use o menu do Chrome > Instalar aplicativo (ou Adicionar à tela inicial, conforme a versão).
+3. Abra o aplicativo instalado.
+4. Em Ajustes, autorize notificações e confira os seis horários.
+
+LIMITAÇÃO IMPORTANTE DOS LEMBRETES
+Este projeto é um PWA estático, sem servidor, backend, push service ou dependências externas. Os horários são verificados enquanto o aplicativo está aberto e ativo. O navegador pode suspender a página em segundo plano; por isso, notificações no horário exato não são garantidas quando o aplicativo está fechado, suspenso ou após reiniciar o celular. O service worker incluído serve para cache/offline e instalação, não agenda alarmes.
+
+DADOS E ATUALIZAÇÃO
+As leituras e registros continuam no armazenamento local do navegador/aplicativo. Antes de atualizar, faça um backup pela aba Backup. Ao atualizar pelo GitHub, os dados locais existentes não devem ser apagados, pois a chave de armazenamento foi mantida.
